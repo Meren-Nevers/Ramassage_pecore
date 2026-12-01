@@ -70,32 +70,32 @@ object AssetGenerator {
         return b to Canvas(b)
     }
 
-    private fun rect(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int) {
-        fill.color = color
+    private fun rect(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Long) {
+        fill.color = color.toInt()
         c.drawRect(x, y, x + w, y + h, fill)
     }
 
-    private fun rectOutline(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int, strokeW: Float) {
-        stroke.color = color
+    private fun rectOutline(c: Canvas, x: Float, y: Float, w: Float, h: Float, color: Long, strokeW: Float) {
+        stroke.color = color.toInt()
         stroke.strokeWidth = strokeW
         c.drawRect(x, y, x + w, y + h, stroke)
     }
 
-    private fun roundRect(c: Canvas, x: Float, y: Float, w: Float, h: Float, r: Float, color: Int, outline: Int, outlineW: Float) {
-        fill.color = color
+    private fun roundRect(c: Canvas, x: Float, y: Float, w: Float, h: Float, r: Float, color: Long, outline: Long, outlineW: Float) {
+        fill.color = color.toInt()
         c.drawRoundRect(RectF(x, y, x + w, y + h), r, r, fill)
-        stroke.color = outline
+        stroke.color = outline.toInt()
         stroke.strokeWidth = outlineW
         c.drawRoundRect(RectF(x, y, x + w, y + h), r, r, stroke)
     }
 
-    private fun circle(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
-        fill.color = color
+    private fun circle(c: Canvas, cx: Float, cy: Float, r: Float, color: Long) {
+        fill.color = color.toInt()
         c.drawCircle(cx, cy, r, fill)
     }
 
-    private fun circleOutline(c: Canvas, cx: Float, cy: Float, r: Float, color: Int, w: Float) {
-        stroke.color = color
+    private fun circleOutline(c: Canvas, cx: Float, cy: Float, r: Float, color: Long, w: Float) {
+        stroke.color = color.toInt()
         stroke.strokeWidth = w
         c.drawCircle(cx, cy, r, stroke)
     }
@@ -248,7 +248,7 @@ object AssetGenerator {
 
     private fun makeLamp(): Bitmap {
         val (b, c) = newBitmap(TILE, TILE)
-        circle(c, 16f, 12f, 8f, Color.argb(110, 0xFF, 0xE0, 0x66))
+        circle(c, 16f, 12f, 8f, Color.argb(110, 0xFF, 0xE0, 0x66).toLong())
         circle(c, 16f, 12f, 5f, 0xFFFFE066)
         circleOutline(c, 16f, 12f, 5f, 0xFF7A5200, 2f)
         rect(c, 15f, 16f, 2f, 12f, 0xFF555555)
@@ -366,8 +366,8 @@ object AssetGenerator {
             val (b, c) = newBitmap(TILE, TILE)
             val r = 5f + f * 5f
             val alpha = 255 - f * 70
-            circle(c, 16f, 16f, r, Color.argb(alpha, 0xFF, 0xD5, 0x4A))
-            circleOutline(c, 16f, 16f, r, Color.argb(alpha, 0xB8, 0x86, 0x0B), 2f)
+            circle(c, 16f, 16f, r, Color.argb(alpha, 0xFF, 0xD5, 0x4A).toLong())
+            circleOutline(c, 16f, 16f, r, Color.argb(alpha, 0xB8, 0x86, 0x0B).toLong(), 2f)
             stroke.color = Color.argb(alpha, 0xFF, 0xEC, 0xB3)
             stroke.strokeWidth = 2f
             for (k in 0..3) {
@@ -393,13 +393,13 @@ object AssetGenerator {
         return arrayOf(20, 12, 4).map { w ->
             val (b, c) = newBitmap(24, 24)
             val rx = w / 2f
-            fill.color = 0xFFF8B800
+            fill.color = 0xFFF8B800.toInt()
             c.drawOval(RectF(12f - rx, 2f, 12f + rx, 22f), fill)
-            stroke.color = 0xFF7A5200
+            stroke.color = 0xFF7A5200.toInt()
             stroke.strokeWidth = 2f
             c.drawOval(RectF(12f - rx, 2f, 12f + rx, 22f), stroke)
             if (w >= 12) {
-                fill.color = 0xFFFFE680
+                fill.color = 0xFFFFE680.toInt()
                 c.drawOval(RectF(12f - rx + 2f, 4f, 12f + rx - 2f, 20f), fill)
             }
             b
@@ -408,9 +408,9 @@ object AssetGenerator {
 
     private fun makeJoystickBase(): Bitmap {
         val (b, c) = newBitmap(128, 128)
-        circle(c, 64f, 64f, 58f, Color.argb(120, 0x33, 0x41, 0x5C))
-        circleOutline(c, 64f, 64f, 58f, Color.argb(220, 0xFF, 0xFF, 0xFF), 3f)
-        circleOutline(c, 64f, 64f, 40f, Color.argb(90, 0xFF, 0xFF, 0xFF), 2f)
+        circle(c, 64f, 64f, 58f, Color.argb(120, 0x33, 0x41, 0x5C).toLong())
+        circleOutline(c, 64f, 64f, 58f, Color.argb(220, 0xFF, 0xFF, 0xFF).toLong(), 3f)
+        circleOutline(c, 64f, 64f, 40f, Color.argb(90, 0xFF, 0xFF, 0xFF).toLong(), 2f)
         return b
     }
 
