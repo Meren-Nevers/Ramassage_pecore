@@ -17,7 +17,9 @@ class GameAssets {
     lateinit var quay: Bitmap
     lateinit var water: Bitmap
     lateinit var roof: Bitmap
+    lateinit var roof2: Bitmap
     lateinit var cathedral: Bitmap
+    lateinit var palais: Bitmap
     lateinit var arcade: Bitmap
     lateinit var tree: Bitmap
     lateinit var lamp: Bitmap
@@ -50,7 +52,9 @@ object AssetGenerator {
         a.quay = makeQuay()
         a.water = makeWater()
         a.roof = makeRoof()
+        a.roof2 = makeRoof2()
         a.cathedral = makeCathedral()
+        a.palais = makePalais()
         a.arcade = makeArcade()
         a.tree = makeTree()
         a.lamp = makeLamp()
@@ -198,6 +202,46 @@ object AssetGenerator {
                 x += 16f
             }
         }
+        return b
+    }
+
+    private fun makeRoof2(): Bitmap {
+        val (b, c) = newBitmap(TILE, TILE)
+        rect(c, 0f, 0f, TILE.toFloat(), TILE.toFloat(), 0xFFB5542A)
+        for (row in 0..3) {
+            val y = row * 8f
+            rect(c, 0f, y, TILE.toFloat(), 2f, 0xFFD97B4A)
+            rect(c, 0f, y + 6f, TILE.toFloat(), 2f, 0xFF8A3A1A)
+            val offset = if (row % 2 == 0) 8f else 0f
+            var x = offset
+            while (x < TILE) {
+                rect(c, x, y + 2f, 2f, 4f, 0xFF9A4522)
+                x += 16f
+            }
+        }
+        return b
+    }
+
+    private fun makePalais(): Bitmap {
+        val (b, c) = newBitmap(128, 80)
+        rect(c, 0f, 0f, 128f, 80f, 0xFFC9622F)
+        for (row in 0..9) {
+            val y = row * 8f
+            if (y >= 80f) break
+            rect(c, 0f, y, 128f, 2f, 0xFFE08A50)
+            if (y + 6f < 80f) rect(c, 0f, y + 6f, 128f, 2f, 0xFF9A4522)
+            val offset = if (row % 2 == 0) 8f else 0f
+            var x = offset
+            while (x < 128) {
+                rect(c, x, y + 2f, 2f, 4f, 0xFFA84E28)
+                x += 16f
+            }
+        }
+        rect(c, 0f, 68f, 128f, 12f, 0xFFD8D2C0)
+        rect(c, 0f, 68f, 128f, 2f, 0xFF8F8672)
+        roundRect(c, 8f, 8f, 20f, 20f, 2f, 0xFFB5542A, 0xFF6E3418, 2f)
+        circle(c, 18f, 18f, 4f, 0xFF6E3418)
+        rectOutline(c, 1.5f, 1.5f, 125f, 77f, 0xFF6E3418, 3f)
         return b
     }
 

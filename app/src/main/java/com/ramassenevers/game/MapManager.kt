@@ -45,7 +45,7 @@ class MapManager(private val assets: GameAssets) {
         build()
     }
 
-    fun waterY(x: Int): Int = 67 + (COLS - 1 - x) / 22
+    fun waterY(x: Int): Int = 64 + (COLS - 1 - x) / 22
 
     fun tileAt(tx: Int, ty: Int): TileType {
         if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return TileType.WATER
@@ -86,15 +86,17 @@ class MapManager(private val assets: GameAssets) {
         val ty1 = minOf(ROWS - 1, ((camY + viewH / scale) / ts).toInt() + 1)
         for (ty in ty0..ty1) {
             for (tx in tx0..tx1) {
+                val t = tiles[ty][tx]
+                val bmp = if (t == TileType.ROOF && (tx * 31 + ty * 17) % 7 == 0) assets.roof2 else bitmapFor(t)
                 val l = (tx * AssetGenerator.TILE - camX) * scale
-                val t = (ty * AssetGenerator.TILE - camY) * scale
-                canvas.drawBitmap(bitmapFor(tiles[ty][tx]), null, RectF(l, t, l + ts, t + ts), null)
+                val tp = (ty * AssetGenerator.TILE - camY) * scale
+                canvas.drawBitmap(bmp, null, RectF(l, tp, l + ts, tp + ts), null)
             }
         }
         for (s in specials) {
             val l = (s.px - camX) * scale
-            val t = (s.py - camY) * scale
-            canvas.drawBitmap(s.bitmap, null, RectF(l, t, l + s.w * scale, t + s.h * scale), null)
+            val tp = (s.py - camY) * scale
+            canvas.drawBitmap(s.bitmap, null, RectF(l, tp, l + s.w * scale, tp + s.h * scale), null)
         }
         val sorted = decor.sortedBy { it.ty }
         for (d in sorted) {
@@ -104,8 +106,8 @@ class MapManager(private val assets: GameAssets) {
                 else -> assets.fountain
             }
             val l = (d.tx * AssetGenerator.TILE + AssetGenerator.TILE / 2f - bmp.width / 2f - camX) * scale
-            val t = (d.ty * AssetGenerator.TILE + AssetGenerator.TILE - bmp.height - camY) * scale
-            canvas.drawBitmap(bmp, null, RectF(l, t, l + bmp.width * scale, t + bmp.height * scale), null)
+            val tp = (d.ty * AssetGenerator.TILE + AssetGenerator.TILE - bmp.height - camY) * scale
+            canvas.drawBitmap(bmp, null, RectF(l, tp, l + bmp.width * scale, tp + bmp.height * scale), null)
         }
     }
 
@@ -119,20 +121,29 @@ class MapManager(private val assets: GameAssets) {
             tiles[wy - 1][x] = TileType.QUAY
             for (y in wy until ROWS) tiles[y][x] = TileType.WATER
         }
+        for (y in 0 until ROWS) {
+            val w = 2 + y / 15
+            for (x in 2 until minOf(2 + w, COLS)) {
+                if (y >= waterY(x)) break
+                tiles[y][x] = TileType.WATER
+            }
+        }
         roadV(54, 55, 4, 74)
         roadV(64, 65, 8, 39)
-        roadV(26, 27, 4, 64)
-        roadV(90, 91, 4, 64)
+        roadV(26, 27, 4, 60)
+        roadV(90, 91, 4, 60)
         roadH(10, 11, 8, 46)
         roadH(10, 11, 66, 102)
         roadH(46, 47, 4, 106)
         roadH2(56, 56, 10, 88)
-        roadH2(24, 24, 30, 44)
+        roadH2(24, 24, 30, 40)
         roadH2(24, 24, 58, 88)
         roadH2(16, 16, 70, 88)
         roadH2(42, 42, 73, 96)
         roadV2(38, 38, 14, 56)
         roadV2(76, 76, 20, 45)
+        for (t in 0..14) fillRect(30 + t, 24 + t, 31 + t, 25 + t, TileType.ROAD)
+        for (t in 0..10) fillRect(70 + t, 24 + t, 71 + t, 25 + t, TileType.ROAD)
         for (x in 64..66) for (y in 37..38) tiles[y][x] = TileType.CROSSWALK
         for (y in 46..48) for (x in 50..53) tiles[y][x] = TileType.CROSSWALK
         for (y in 46..48) for (x in 58..61) tiles[y][x] = TileType.CROSSWALK
@@ -157,6 +168,14 @@ class MapManager(private val assets: GameAssets) {
             tiles[16][x] = TileType.CROSSWALK
             tiles[28][x] = TileType.CROSSWALK
         }
+        fillRect(41, 17, 45, 27, TileType.ROOF)
+        specials += Special(
+            assets.palais,
+            41 * AssetGenerator.TILE.toFloat(),
+            18 * AssetGenerator.TILE.toFloat(),
+            128f,
+            80f
+        )
         fillRect(58, 40, 72, 45, TileType.PAVERS)
         for (x in 58..72) tiles[40][x] = TileType.ARCADE
         for (y in listOf(39, 40, 41, 44, 45)) {
@@ -164,12 +183,11 @@ class MapManager(private val assets: GameAssets) {
             tiles[y][73] = TileType.SIDEWALK
         }
         for (x in 57..73) tiles[39][x] = TileType.SIDEWALK
-        for (x in 64..66) for (y in 37..38) tiles[y][x] = TileType.CROSSWALK
         for (x in 1 until COLS - 1) {
             val yMax = waterY(x) - 2
             for (y in 1..yMax) {
                 if (tiles[y][x] == TileType.GRASS) {
-                    val inPark = (x in 94..107 && y in 6..30) || (x in 3..20 && y in 58..66)
+                    val inPark = (x in 94..107 && y in 6..30) || (x in 10..20 && y in 58..66)
                     if (!inPark) tiles[y][x] = TileType.ROOF
                 }
             }
@@ -229,7 +247,7 @@ class MapManager(private val assets: GameAssets) {
     private fun addDecor() {
         val trees = arrayOf(
             96 to 8, 100 to 12, 105 to 9, 97 to 18, 103 to 22, 99 to 26, 106 to 28,
-            5 to 60, 10 to 62, 15 to 59, 18 to 64, 7 to 65,
+            12 to 60, 16 to 62, 19 to 59, 13 to 64, 18 to 65,
             12 to 0, 35 to 0, 60 to 0, 80 to 0, 98 to 0, 107 to 0,
             0 to 15, 0 to 35, 0 to 55,
             109 to 10, 109 to 30, 109 to 50

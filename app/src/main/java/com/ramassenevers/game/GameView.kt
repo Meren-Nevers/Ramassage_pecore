@@ -20,7 +20,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
     private val assets: GameAssets by lazy { AssetGenerator.generate() }
     private val map: MapManager by lazy { MapManager(assets) }
 
-    private var showMap = true
+    private var viewMode = 0
 
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -60,7 +60,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
-            showMap = !showMap
+            viewMode = (viewMode + 1) % 3
         }
         return true
     }
@@ -85,7 +85,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
                 val canvas = holder.lockCanvas() ?: continue
                 try {
                     synchronized(holder) {
-                        if (showMap) renderMap(canvas) else renderTestGrid(canvas)
+                        when (viewMode) {
+                            0 -> renderMapView(canvas, 0f, 0f, MapManager.COLS * AssetGenerator.TILE.toFloat(), MapManager.ROWS * AssetGenerator.TILE.toFloat(), "ETAPE 3 - NEVERS 110x75 (tap: zoom centre)")
+                            1 -> renderMapView(canvas, 28 * AssetGenerator.TILE.toFloat(), 0f, 92 * AssetGenerator.TILE.toFloat(), 52 * AssetGenerator.TILE.toFloat(), "ZOOM CENTRE-VILLE (tap: assets)")
+                            else -> renderTestGrid(canvas)
+                        }
                     }
                 } finally {
                     holder.unlockCanvasAndPost(canvas)
@@ -112,39 +116,41 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
         thread = null
     }
 
-    private fun renderMap(canvas: Canvas) {
+    private fun renderMapView(canvas: Canvas, wx0: Float, wy0: Float, wx1: Float, wy1: Float, title: String) {
         canvas.drawColor(Color.rgb(18, 22, 30))
-        canvas.drawText("ETAPE 3 - CARTE DE NEVERS 110x75 (tap = assets)", width / 2f, 46f, titlePaint)
+        canvas.drawText(title, width / 2f, 46f, titlePaint)
         val top = 72
-        val scale = minOf(
-            width / (MapManager.COLS * AssetGenerator.TILE).toFloat(),
-            (height - top) / (MapManager.ROWS * AssetGenerator.TILE).toFloat()
-        )
-        val offX = (width - MapManager.COLS * AssetGenerator.TILE * scale) / 2f
-        map.draw(canvas, -offX / scale, 0f, scale, width, height - top)
+        val scale = minOf(width / (wx1 - wx0), (height - top) / (wy1 - wy0))
+        val offX = (width - (wx1 - wx0) * scale) / 2f
+        val offY = (height - top - (wy1 - wy0) * scale) / 2f
+        val camX = wx0 - offX / scale
+        val camY = wy0 - (top + offY) / scale
+        map.draw(canvas, camX, camY, scale, width, height)
         val truckBmp = assets.truck[0]
-        val sx = offX + map.spawnX * scale - truckBmp.width * scale / 2f
-        val sy = map.spawnY * scale - truckBmp.height * scale / 2f
+        val sx = (map.spawnX - truckBmp.width / 2f - camX) * scale
+        val sy = (map.spawnY - truckBmp.height / 2f - camY) * scale
         canvas.drawBitmap(truckBmp, null, RectF(sx, sy, sx + truckBmp.width * scale, sy + truckBmp.height * scale), null)
         val labels = arrayOf(
             "Cathedrale St-Cyr" to (55 to 8),
-            "Pl. de la Republique" to (49 to 23),
+            "Palais ducal" to (43 to 22),
+            "Pl. de la Republique" to (56 to 24),
             "Cours de la Republique" to (55 to 60),
             "R. Saint-Martin" to (65 to 30),
             "Pl. Carnot (arcades)" to (65 to 44),
             "R. de la Revenderie" to (85 to 41),
-            "Pont de Loire" to (55 to 71),
-            "La Loire" to (25 to 72)
+            "Pont de Loire" to (55 to 70),
+            "La Loire" to (30 to 72),
+            "La Nievre" to (4 to 30)
         )
         for ((text, pos) in labels) {
             val (tx, ty) = pos
-            canvas.drawText(text, offX + (tx * AssetGenerator.TILE + 16) * scale, (ty * AssetGenerator.TILE + 20) * scale, mapLabelPaint)
+            canvas.drawText(text, (tx * AssetGenerator.TILE + 16 - camX) * scale, (ty * AssetGenerator.TILE + 20 - camY) * scale, mapLabelPaint)
         }
     }
 
     private fun renderTestGrid(canvas: Canvas) {
         canvas.drawColor(Color.rgb(18, 22, 30))
-        canvas.drawText("ETAPE 3 - ASSETS PROCEDURAUX (tap = carte)", width / 2f, 46f, titlePaint)
+        canvas.drawText("ETAPE 3 - ASSETS PROCEDURAUX (tap: carte)", width / 2f, 46f, titlePaint)
         val entries = buildAssetList()
         val cols = 8
         val rows = (entries.size + cols - 1) / cols
@@ -182,7 +188,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
         list += "Quais" to a.quay
         list += "Eau (Loire)" to a.water
         list += "Toit tuiles" to a.roof
+        list += "Toit tuiles 2" to a.roof2
         list += "Cathedrale" to a.cathedral
+        list += "Palais ducal" to a.palais
         list += "Arcades" to a.arcade
         list += "Arbre" to a.tree
         list += "Lampadaire" to a.lamp
