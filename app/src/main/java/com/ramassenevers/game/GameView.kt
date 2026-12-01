@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 
@@ -17,6 +18,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
     private var running = false
 
     private val assets: GameAssets by lazy { AssetGenerator.generate() }
+    private val map: MapManager by lazy { MapManager(assets) }
+
+    private var showMap = true
 
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -27,6 +31,12 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.LTGRAY
         textSize = 22f
+        textAlign = Paint.Align.CENTER
+    }
+
+    private val mapLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.YELLOW
+        textSize = 18f
         textAlign = Paint.Align.CENTER
     }
 
@@ -46,6 +56,13 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         stopThread()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_DOWN) {
+            showMap = !showMap
+        }
+        return true
     }
 
     fun resume() {
@@ -68,7 +85,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
                 val canvas = holder.lockCanvas() ?: continue
                 try {
                     synchronized(holder) {
-                        renderTestGrid(canvas)
+                        if (showMap) renderMap(canvas) else renderTestGrid(canvas)
                     }
                 } finally {
                     holder.unlockCanvasAndPost(canvas)
@@ -95,9 +112,36 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
         thread = null
     }
 
+    private fun renderMap(canvas: Canvas) {
+        canvas.drawColor(Color.rgb(18, 22, 30))
+        canvas.drawText("ETAPE 3 - CARTE DE NEVERS 60x40 (tap = assets)", width / 2f, 46f, titlePaint)
+        val top = 72
+        val scale = minOf(
+            width / (MapManager.COLS * AssetGenerator.TILE).toFloat(),
+            (height - top) / (MapManager.ROWS * AssetGenerator.TILE).toFloat()
+        )
+        map.draw(canvas, 0f, 0f, scale, width, height - top)
+        val truckBmp = assets.truck[0]
+        val sx = map.spawnX * scale - truckBmp.width * scale / 2f
+        val sy = map.spawnY * scale - truckBmp.height * scale / 2f
+        canvas.drawBitmap(truckBmp, null, RectF(sx, sy, sx + truckBmp.width * scale, sy + truckBmp.height * scale), null)
+        val labels = arrayOf(
+            "Cathedrale St-Cyr" to (27 to 6),
+            "Pl. de la Republique" to (26 to 14),
+            "R. Saint-Martin" to (33 to 31),
+            "Pl. Carnot" to (42 to 24),
+            "R. de la Revenderie" to (30 to 26),
+            "La Loire" to (30 to 38)
+        )
+        for ((text, pos) in labels) {
+            val (tx, ty) = pos
+            canvas.drawText(text, (tx * AssetGenerator.TILE + 16) * scale, (ty * AssetGenerator.TILE + 20) * scale, mapLabelPaint)
+        }
+    }
+
     private fun renderTestGrid(canvas: Canvas) {
         canvas.drawColor(Color.rgb(18, 22, 30))
-        canvas.drawText("ETAPE 2 - ECRAN DE TEST DES ASSETS PROCEDURAUX", width / 2f, 46f, titlePaint)
+        canvas.drawText("ETAPE 3 - ASSETS PROCEDURAUX (tap = carte)", width / 2f, 46f, titlePaint)
         val entries = buildAssetList()
         val cols = 8
         val rows = (entries.size + cols - 1) / cols
