@@ -30,20 +30,22 @@ class Special(val bitmap: Bitmap, val px: Float, val py: Float, val w: Float, va
 class MapManager(private val assets: GameAssets) {
 
     companion object {
-        const val COLS = 60
-        const val ROWS = 40
+        const val COLS = 110
+        const val ROWS = 75
     }
 
     val tiles = Array(ROWS) { Array(COLS) { TileType.GRASS } }
     val decor = mutableListOf<Decor>()
     val specials = mutableListOf<Special>()
 
-    val spawnX = (36 * AssetGenerator.TILE + AssetGenerator.TILE / 2).toFloat()
-    val spawnY = (19 * AssetGenerator.TILE + AssetGenerator.TILE / 2).toFloat()
+    val spawnX = (55 * AssetGenerator.TILE + AssetGenerator.TILE / 2).toFloat()
+    val spawnY = (33 * AssetGenerator.TILE + AssetGenerator.TILE / 2).toFloat()
 
     init {
         build()
     }
+
+    fun waterY(x: Int): Int = 67 + (COLS - 1 - x) / 22
 
     fun tileAt(tx: Int, ty: Int): TileType {
         if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return TileType.WATER
@@ -113,58 +115,63 @@ class MapManager(private val assets: GameAssets) {
 
     private fun build() {
         for (x in 0 until COLS) {
-            tiles[36][x] = TileType.QUAY
-            tiles[37][x] = TileType.WATER
-            tiles[38][x] = TileType.WATER
-            tiles[39][x] = TileType.WATER
+            val wy = waterY(x)
+            tiles[wy - 1][x] = TileType.QUAY
+            for (y in wy until ROWS) tiles[y][x] = TileType.WATER
         }
-        roadV(32, 33, 0, 35)
-        roadV(9, 10, 0, 35)
-        roadV(47, 48, 0, 35)
-        roadH(18, 19, 0, COLS - 1)
-        for (x in 12..52) {
-            tiles[26][x] = TileType.ROAD_MARKING
-            tiles[27][x] = TileType.ROAD
-        }
-        for (x in 35 until COLS) {
-            tiles[8][x] = TileType.ROAD_MARKING
-            tiles[9][x] = TileType.ROAD
-        }
-        for (x in 32..34) {
-            tiles[16][x] = TileType.CROSSWALK
-            tiles[17][x] = TileType.CROSSWALK
-        }
-        for (y in 18..20) for (x in 29..31) tiles[y][x] = TileType.CROSSWALK
-        for (y in 24..25) for (x in 47..49) tiles[y][x] = TileType.CROSSWALK
+        roadV(54, 55, 4, 74)
+        roadV(64, 65, 8, 39)
+        roadV(26, 27, 4, 64)
+        roadV(90, 91, 4, 64)
+        roadH(10, 11, 8, 46)
+        roadH(10, 11, 66, 102)
+        roadH(46, 47, 4, 106)
+        roadH2(56, 56, 10, 88)
+        roadH2(24, 24, 30, 44)
+        roadH2(24, 24, 58, 88)
+        roadH2(16, 16, 70, 88)
+        roadH2(42, 42, 73, 96)
+        roadV2(38, 38, 14, 56)
+        roadV2(76, 76, 20, 45)
+        for (x in 64..66) for (y in 37..38) tiles[y][x] = TileType.CROSSWALK
+        for (y in 46..48) for (x in 50..53) tiles[y][x] = TileType.CROSSWALK
+        for (y in 46..48) for (x in 58..61) tiles[y][x] = TileType.CROSSWALK
         sidewalkAroundRoads()
-        fillRect(22, 11, 30, 16, TileType.PAVERS)
-        for (y in 10..17) {
-            tiles[y][21] = TileType.SIDEWALK
-            tiles[y][31] = TileType.SIDEWALK
-        }
-        for (x in 21..31) {
-            tiles[10][x] = TileType.SIDEWALK
-            tiles[17][x] = TileType.SIDEWALK
-        }
-        fillRect(39, 22, 45, 25, TileType.PAVERS)
-        for (x in 39..45) tiles[22][x] = TileType.ARCADE
-        for (y in 21..25) {
-            tiles[y][38] = TileType.SIDEWALK
-            tiles[y][46] = TileType.SIDEWALK
-        }
-        for (x in 38..46) tiles[21][x] = TileType.SIDEWALK
-        fillRect(24, 3, 30, 8, TileType.ROOF)
+        fillRect(47, 2, 64, 15, TileType.PAVERS)
+        fillRect(49, 3, 61, 13, TileType.ROOF)
         specials += Special(
             assets.cathedral,
-            24 * AssetGenerator.TILE.toFloat(),
-            3 * AssetGenerator.TILE.toFloat(),
+            50 * AssetGenerator.TILE.toFloat(),
+            4 * AssetGenerator.TILE.toFloat(),
             96f,
             96f
         )
-        for (y in 1..35) for (x in 1 until COLS - 1) {
-            if (tiles[y][x] == TileType.GRASS) {
-                val inPark = (x in 51..58 && y in 2..17) || (x in 1..7 && y in 22..34)
-                if (!inPark) tiles[y][x] = TileType.ROOF
+        fillRect(46, 17, 63, 27, TileType.PAVERS)
+        for (y in 16..28) tiles[y][45] = TileType.SIDEWALK
+        for (x in 45..63) {
+            tiles[16][x] = TileType.SIDEWALK
+            tiles[28][x] = TileType.SIDEWALK
+        }
+        roadV(54, 55, 2, 27)
+        for (x in 54..56) {
+            tiles[16][x] = TileType.CROSSWALK
+            tiles[28][x] = TileType.CROSSWALK
+        }
+        fillRect(58, 40, 72, 45, TileType.PAVERS)
+        for (x in 58..72) tiles[40][x] = TileType.ARCADE
+        for (y in listOf(39, 40, 41, 44, 45)) {
+            tiles[y][57] = TileType.SIDEWALK
+            tiles[y][73] = TileType.SIDEWALK
+        }
+        for (x in 57..73) tiles[39][x] = TileType.SIDEWALK
+        for (x in 64..66) for (y in 37..38) tiles[y][x] = TileType.CROSSWALK
+        for (x in 1 until COLS - 1) {
+            val yMax = waterY(x) - 2
+            for (y in 1..yMax) {
+                if (tiles[y][x] == TileType.GRASS) {
+                    val inPark = (x in 94..107 && y in 6..30) || (x in 3..20 && y in 58..66)
+                    if (!inPark) tiles[y][x] = TileType.ROOF
+                }
             }
         }
         addDecor()
@@ -179,11 +186,27 @@ class MapManager(private val assets: GameAssets) {
         for (y in y0..y1) tiles[y][mark] = TileType.ROAD_MARKING
     }
 
+    private fun roadV2(x0: Int, mark: Int, y0: Int, y1: Int) {
+        for (y in y0..y1) {
+            tiles[y][x0] = TileType.ROAD
+            tiles[y][x0 + 1] = TileType.ROAD
+        }
+        for (y in y0..y1) tiles[y][mark] = TileType.ROAD_MARKING
+    }
+
     private fun roadH(y0: Int, mark: Int, x0: Int, x1: Int) {
         for (x in x0..x1) {
             tiles[y0][x] = TileType.ROAD
             tiles[y0 + 1][x] = TileType.ROAD
             tiles[y0 + 2][x] = TileType.ROAD
+        }
+        for (x in x0..x1) tiles[mark][x] = TileType.ROAD_MARKING
+    }
+
+    private fun roadH2(y0: Int, mark: Int, x0: Int, x1: Int) {
+        for (x in x0..x1) {
+            tiles[y0][x] = TileType.ROAD
+            tiles[y0 + 1][x] = TileType.ROAD
         }
         for (x in x0..x1) tiles[mark][x] = TileType.ROAD_MARKING
     }
@@ -205,19 +228,20 @@ class MapManager(private val assets: GameAssets) {
 
     private fun addDecor() {
         val trees = arrayOf(
-            52 to 3, 56 to 5, 54 to 11, 57 to 13, 55 to 16,
-            2 to 24, 5 to 28, 3 to 31, 6 to 33,
-            5 to 0, 15 to 0, 25 to 0, 45 to 0, 55 to 0,
-            0 to 16, 0 to 23, 0 to 31,
-            59 to 5, 59 to 15, 59 to 24
+            96 to 8, 100 to 12, 105 to 9, 97 to 18, 103 to 22, 99 to 26, 106 to 28,
+            5 to 60, 10 to 62, 15 to 59, 18 to 64, 7 to 65,
+            12 to 0, 35 to 0, 60 to 0, 80 to 0, 98 to 0, 107 to 0,
+            0 to 15, 0 to 35, 0 to 55,
+            109 to 10, 109 to 30, 109 to 50
         )
         for ((x, y) in trees) decor += Decor(Decor.TREE, x, y)
         val lamps = arrayOf(
-            31 to 4, 35 to 4, 31 to 12, 35 to 12, 31 to 24, 35 to 24, 31 to 33, 35 to 33,
-            6 to 17, 18 to 17, 40 to 17, 55 to 17
+            53 to 8, 57 to 8, 53 to 32, 57 to 32, 53 to 52, 57 to 52, 53 to 62,
+            12 to 45, 30 to 49, 48 to 45, 72 to 49, 86 to 45, 100 to 49,
+            63 to 13, 67 to 13, 63 to 23, 67 to 23, 63 to 34
         )
         for ((x, y) in lamps) decor += Decor(Decor.LAMP, x, y)
-        decor += Decor(Decor.FOUNTAIN, 26, 13)
-        decor += Decor(Decor.FOUNTAIN, 42, 23)
+        decor += Decor(Decor.FOUNTAIN, 50, 22)
+        decor += Decor(Decor.FOUNTAIN, 62, 43)
     }
 }

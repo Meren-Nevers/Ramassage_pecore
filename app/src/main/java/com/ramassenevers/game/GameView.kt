@@ -36,7 +36,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
 
     private val mapLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.YELLOW
-        textSize = 18f
+        textSize = 20f
         textAlign = Paint.Align.CENTER
     }
 
@@ -114,28 +114,31 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback 
 
     private fun renderMap(canvas: Canvas) {
         canvas.drawColor(Color.rgb(18, 22, 30))
-        canvas.drawText("ETAPE 3 - CARTE DE NEVERS 60x40 (tap = assets)", width / 2f, 46f, titlePaint)
+        canvas.drawText("ETAPE 3 - CARTE DE NEVERS 110x75 (tap = assets)", width / 2f, 46f, titlePaint)
         val top = 72
         val scale = minOf(
             width / (MapManager.COLS * AssetGenerator.TILE).toFloat(),
             (height - top) / (MapManager.ROWS * AssetGenerator.TILE).toFloat()
         )
-        map.draw(canvas, 0f, 0f, scale, width, height - top)
+        val offX = (width - MapManager.COLS * AssetGenerator.TILE * scale) / 2f
+        map.draw(canvas, -offX / scale, 0f, scale, width, height - top)
         val truckBmp = assets.truck[0]
-        val sx = map.spawnX * scale - truckBmp.width * scale / 2f
+        val sx = offX + map.spawnX * scale - truckBmp.width * scale / 2f
         val sy = map.spawnY * scale - truckBmp.height * scale / 2f
         canvas.drawBitmap(truckBmp, null, RectF(sx, sy, sx + truckBmp.width * scale, sy + truckBmp.height * scale), null)
         val labels = arrayOf(
-            "Cathedrale St-Cyr" to (27 to 6),
-            "Pl. de la Republique" to (26 to 14),
-            "R. Saint-Martin" to (33 to 31),
-            "Pl. Carnot" to (42 to 24),
-            "R. de la Revenderie" to (30 to 26),
-            "La Loire" to (30 to 38)
+            "Cathedrale St-Cyr" to (55 to 8),
+            "Pl. de la Republique" to (49 to 23),
+            "Cours de la Republique" to (55 to 60),
+            "R. Saint-Martin" to (65 to 30),
+            "Pl. Carnot (arcades)" to (65 to 44),
+            "R. de la Revenderie" to (85 to 41),
+            "Pont de Loire" to (55 to 71),
+            "La Loire" to (25 to 72)
         )
         for ((text, pos) in labels) {
             val (tx, ty) = pos
-            canvas.drawText(text, (tx * AssetGenerator.TILE + 16) * scale, (ty * AssetGenerator.TILE + 20) * scale, mapLabelPaint)
+            canvas.drawText(text, offX + (tx * AssetGenerator.TILE + 16) * scale, (ty * AssetGenerator.TILE + 20) * scale, mapLabelPaint)
         }
     }
 
